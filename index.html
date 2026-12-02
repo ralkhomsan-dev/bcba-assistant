@@ -498,15 +498,30 @@ document.addEventListener('click', e=>{
 });
 async function go(v){ if(S.view==='session' && v!=='session') stopCamera(); S.view=v; try{ history.replaceState(null,'','#'+v); }catch(e){} if(Store.mode==='cloud' && Store.user && v!=='session'){ try{ await loadAll(); }catch(e){ toast('تعذّر تحديث البيانات: '+e.message); } } render(); window.scrollTo({top:0}); }
 document.addEventListener('click', async e=>{ if(!e.target.closest('#logoutBtn')) return; try{ await Store.sb.auth.signOut(); }catch(err){} Store.user=null; S.sessions=[]; S.events=[]; S.sources=[]; lastView=null; render(); });
-function loginHTML(){ return `<div class="head"><div class="t"><span class="eyebrow">دخول الفريق</span><h1>مساعد BCBA الذكي</h1><p class="lead">بيانات الأطفال محمية: لا يدخل إلا من أنشأت له المشرفة حسابًا.</p></div></div>
+let loginMode='in';
+function loginHTML(){ const up=loginMode==='up'; const inp='background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:7px 10px;color:var(--ink);width:100%';
+  return `<div class="head"><div class="t"><span class="eyebrow">${up?'إنشاء حساب':'دخول الفريق'}</span><h1>مساعد BCBA الذكي</h1><p class="lead">${up?'أنشئ حسابًا لتجربة النظام. التجربة على بالغين متطوعين فقط، ولا تُدخل أي بيانات حقيقية لأي حالة.':'سجّل دخولك بحسابك، أو أنشئ حسابًا جديدًا لتجربة النظام.'}</p></div></div>
   <form class="sheet stack" id="loginForm" style="max-width:420px">
     <label class="f">البريد الإلكتروني<input type="text" id="lg_email" autocomplete="username" inputmode="email" dir="ltr" required></label>
-    <label class="f">كلمة المرور<input type="password" id="lg_pass" autocomplete="current-password" dir="ltr" required style="background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:7px 10px;color:var(--ink);width:100%"></label>
-    <div class="row"><button class="btn primary" type="submit" id="lg_btn">دخول</button><span class="small muted" id="lg_msg"></span></div>
+    <label class="f">كلمة المرور${up?' (6 أحرف على الأقل)':''}<input type="password" id="lg_pass" autocomplete="${up?'new-password':'current-password'}" dir="ltr" required ${up?'minlength="6"':''} style="${inp}"></label>
+    ${up?`<label class="f">تأكيد كلمة المرور<input type="password" id="lg_pass2" autocomplete="new-password" dir="ltr" required minlength="6" style="${inp}"></label>`:''}
+    <div class="row"><button class="btn primary" type="submit" id="lg_btn">${up?'إنشاء الحساب':'دخول'}</button><span class="small muted" id="lg_msg"></span></div>
+    <p class="small muted" style="margin:0">${up?'لديك حساب؟':'ليس لديك حساب؟'} <a href="#" id="lg_toggle" style="color:var(--accent,#1d5c63);font-weight:600">${up?'سجّل الدخول':'أنشئ حسابًا جديدًا'}</a></p>
   </form>`; }
-function bindLogin(){ $('#loginForm').addEventListener('submit', async e=>{ e.preventDefault(); const b=$('#lg_btn'), m=$('#lg_msg'); b.disabled=true; m.textContent='جارٍ الدخول…';
-  const {data,error}=await Store.sb.auth.signInWithPassword({email:$('#lg_email').value.trim(), password:$('#lg_pass').value});
-  if(error){ m.textContent= /invalid/i.test(error.message)? 'البريد أو كلمة المرور غير صحيحة.' : 'تعذّر الدخول: '+error.message; b.disabled=false; return; }
+function bindLogin(){
+  $('#lg_toggle').addEventListener('click', e=>{ e.preventDefault(); loginMode= loginMode==='up'?'in':'up'; render(); });
+  $('#loginForm').addEventListener('submit', async e=>{ e.preventDefault(); const b=$('#lg_btn'), m=$('#lg_msg'); const email=$('#lg_email').value.trim(), pass=$('#lg_pass').value;
+  if(loginMode==='up'){
+    if(pass!==$('#lg_pass2').value){ m.textContent='كلمتا المرور غير متطابقتين.'; return; }
+    b.disabled=true; m.textContent='جارٍ إنشاء الحساب…';
+    const {data,error}=await Store.sb.auth.signUp({email, password:pass});
+    if(error){ m.textContent= /registered|exists/i.test(error.message)? 'هذا البريد مسجّل مسبقًا؛ سجّل الدخول به.' : /password/i.test(error.message)? 'كلمة المرور ضعيفة؛ استخدم 6 أحرف على الأقل.' : 'تعذّر إنشاء الحساب: '+error.message; b.disabled=false; return; }
+    if(!data.session){ loginMode='in'; render(); $('#lg_email').value=email; $('#lg_msg').textContent='أُنشئ الحساب. افتح بريدك واضغط رابط التفعيل، ثم سجّل الدخول.'; return; }
+    Store.user=data.user; loginMode='in'; try{ await loadAll(); }catch(err){ toast('تعذّر قراءة البيانات: '+err.message); } lastView=null; render(); return;
+  }
+  b.disabled=true; m.textContent='جارٍ الدخول…';
+  const {data,error}=await Store.sb.auth.signInWithPassword({email, password:pass});
+  if(error){ m.textContent= /invalid/i.test(error.message)? 'البريد أو كلمة المرور غير صحيحة.' : /confirm/i.test(error.message)? 'الحساب غير مفعّل بعد؛ افتح رابط التفعيل في بريدك.' : 'تعذّر الدخول: '+error.message; b.disabled=false; return; }
   Store.user=data.user; try{ await loadAll(); }catch(err){ toast('تعذّر قراءة البيانات: '+err.message); } lastView=null; render(); }); }
 
 /* ---------- views ---------- */
