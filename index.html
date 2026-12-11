@@ -16,7 +16,7 @@
   --paper:#EFF2EF; --sheet:#FFFFFF; --ink:#14221E; --muted:#56665F; --line:#D5DDD8; --rule:#E7ECE9;
   --accent:#1D5C63; --accent-ink:#FFFFFF; --accent-soft:#E1EEEE;
   --b-raise:#2F5FC4; --b-clap:#B83B6B; --b-stand:#6E46AE;
-  --b-flap:#C4581C; --b-rock:#8B6B12; --b-jump:#23824A; --b-spin:#0E7490; --b-leave:#7A5230; --b-toe:#9F1239; --b-other:#6B7280;
+  --b-flap:#C4581C; --b-rock:#8B6B12; --b-jump:#23824A; --b-spin:#0E7490; --b-leave:#7A5230; --b-toe:#9F1239; --b-sit:#4D7C0F; --b-arms:#C2410C; --b-knee:#7C3AED; --b-bend:#0F766E; --b-other:#6B7280;
   --good:#2C7A47; --warn:#A86A12; --bad:#B23A2C;
   --display:"Alexandria","IBM Plex Sans Arabic",system-ui,sans-serif;
   --body:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;
@@ -26,13 +26,13 @@
   --paper:#0E1513; --sheet:#151F1C; --ink:#E2EAE6; --muted:#97A7A0; --line:#2B3A35; --rule:#1F2B27;
   --accent:#6BB7BD; --accent-ink:#0B1714; --accent-soft:#1B3134;
   --b-raise:#86A6F2; --b-clap:#EC85A8; --b-stand:#B79BEA;
-  --b-flap:#F0A06A; --b-rock:#D9B95A; --b-jump:#74CF95; --b-spin:#5CC3DC; --b-leave:#C99A70; --b-toe:#F48FA6; --b-other:#A3AAB5;
+  --b-flap:#F0A06A; --b-rock:#D9B95A; --b-jump:#74CF95; --b-spin:#5CC3DC; --b-leave:#C99A70; --b-toe:#F48FA6; --b-sit:#A3D977; --b-arms:#F7A072; --b-knee:#C4A5FA; --b-bend:#5EC9BC; --b-other:#A3AAB5;
   --good:#6CC28B; --warn:#E0A54A; --bad:#EE8576; color-scheme:dark }}
 :root[data-theme="dark"]{
   --paper:#0E1513; --sheet:#151F1C; --ink:#E2EAE6; --muted:#97A7A0; --line:#2B3A35; --rule:#1F2B27;
   --accent:#6BB7BD; --accent-ink:#0B1714; --accent-soft:#1B3134;
   --b-raise:#86A6F2; --b-clap:#EC85A8; --b-stand:#B79BEA;
-  --b-flap:#F0A06A; --b-rock:#D9B95A; --b-jump:#74CF95; --b-spin:#5CC3DC; --b-leave:#C99A70; --b-toe:#F48FA6; --b-other:#A3AAB5;
+  --b-flap:#F0A06A; --b-rock:#D9B95A; --b-jump:#74CF95; --b-spin:#5CC3DC; --b-leave:#C99A70; --b-toe:#F48FA6; --b-sit:#A3D977; --b-arms:#F7A072; --b-knee:#C4A5FA; --b-bend:#5EC9BC; --b-other:#A3AAB5;
   --good:#6CC28B; --warn:#E0A54A; --bad:#EE8576; color-scheme:dark }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -112,7 +112,7 @@ textarea{min-height:90px;resize:vertical;line-height:1.6}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:600;padding:2px 9px;border-radius:20px;border:1px solid currentColor;white-space:nowrap}
 .chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .c-raise{color:var(--b-raise)} .c-clap{color:var(--b-clap)} .c-stand{color:var(--b-stand)}
-.c-flap{color:var(--b-flap)} .c-rock{color:var(--b-rock)} .c-jump{color:var(--b-jump)} .c-spin{color:var(--b-spin)} .c-leave{color:var(--b-leave)} .c-toe{color:var(--b-toe)} .c-other{color:var(--b-other)}
+.c-flap{color:var(--b-flap)} .c-rock{color:var(--b-rock)} .c-jump{color:var(--b-jump)} .c-spin{color:var(--b-spin)} .c-leave{color:var(--b-leave)} .c-toe{color:var(--b-toe)} .c-sit{color:var(--b-sit)} .c-arms{color:var(--b-arms)} .c-knee{color:var(--b-knee)} .c-bend{color:var(--b-bend)} .c-other{color:var(--b-other)}
 .p-other{background:color-mix(in srgb,var(--b-other) 16%,transparent);color:var(--b-other)}
 .tgt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
 .tgt-grid .check{font-size:.86rem}
@@ -367,20 +367,51 @@ const BEH = {
     rule:'لا يُحسب الوقوف على أطراف الأصابع دون تقدم. يلزم ظهور القدمين والكعبين وسطح الأرض بوضوح؛ وإلا تُسجَّل الحركة «غير قابلة للتحديد».',
     measure:'عدد الخطوات المطابقة، مع عدد النوبات.',
     tech:'يحتاج تصويرًا من الجانب. الخطوة = أرجحة القدم ثم ارتكازها بعد تقدّمها ربع طول الساق فأكثر. القدم على أطرافها إذا بقي الكعب (29/30) أعلى من مقدمة القدم (31/32) بزاوية 15° تقريبًا طوال الارتكاز. النوبة من خطوتين فأكثر، وتنتهي بخطوة يلمس فيها الكعب الأرض أو بتوقف المشي ثانيتين. إن ظهر طول القدم قصيرًا جدًا (تصوير من الأمام) تُسجَّل الفترة «غير قابلة للتحديد».'},
+  sit:{name:'الجلوس على الكرسي', cls:'c-sit', varc:'--b-sit', unit:'مرة',
+    def:'الانتقال من الوقوف إلى الجلوس على الكرسي.',
+    start:'نزول الحوض باتجاه المقعد.',
+    end:'استقرار الحوض على المقعد.',
+    rule:'يُحسب مرة واحدة لكل جلوس مكتمل. لا تُحسب ملامسة الكرسي دون جلوس، ولا البقاء جالسًا.',
+    measure:'عدد مرات الجلوس.',
+    tech:'يُفضَّل التصوير من الجانب. وقوف سابق (زاوية الركبة ≥ 160°)، ثم جلوس: زاوية الركبة ≤ 120° تقريبًا أو الورك بمستوى الركبة، مستقرًا 0.3 ثانية. النزول الجزئي ثم الوقوف لا يُحسب.'},
+  arms:{name:'مدّ الذراعين إلى الجانبين', cls:'c-arms', varc:'--b-arms', unit:'مرة',
+    def:'مدّ الذراعين كلتيهما يمينًا ويسارًا أفقيًا عند مستوى الكتفين مع استقامة المرفقين.',
+    start:'وصول الذراعين إلى الوضع الأفقي.',
+    end:'خروج إحدى الذراعين من الوضع.',
+    rule:'يُحسب مرة واحدة مهما استمر. لا يُحسب مدّ ذراع واحدة.',
+    measure:'عدد المرات.',
+    tech:'يحتاج تصويرًا من الأمام. لكل ذراع: زاوية المرفق (كتف–مرفق–رسغ) ≥ 160°، والرسغ والمرفق بمستوى الكتف تقريبًا (لا يعلو الرسغ الكتف بأكثر من 8% من عرض الكتفين حتى لا يُخلط برفع اليد)، والرسغ ممدود جانبيًا بعيدًا عن الجسم. الذراعان معًا لإطارين متتاليين.'},
+  knee:{name:'رفع ركبة واحدة أثناء الوقوف', cls:'c-knee', varc:'--b-knee', unit:'رفعة',
+    def:'رفع ركبة واحدة أمامًا إلى مستوى الورك أو أعلى، مع بقاء القدم الأخرى على الأرض.',
+    start:'بلوغ الركبة مستوى الورك.',
+    end:'عودة قدم الرجل المرفوعة إلى الأرض.',
+    rule:'يُحسب مرة عند بلوغ المستوى، ولا تُحسب رفعة جديدة للرجل نفسها إلا بعد عودة قدمها للأرض. في التناوب تُحسب كل رفعة على حدة.',
+    measure:'عدد الرفعات.',
+    tech:'يُفضَّل التصوير من الجانب. ركبة بمستوى الورك أو أعلى، والرجل الأخرى مستقيمة (زاوية الركبة ≥ 155°) وقدمها على الأرض، لإطارين متتاليين. تنتهي الرفعة بنزول الركبة دون مستوى الورك بوضوح. لا يُحسب أثناء الجلوس أو القفز.'},
+  bend:{name:'الانحناء للأمام من الوقوف', cls:'c-bend', varc:'--b-bend', unit:'مرة',
+    def:'ميل الجذع للأمام بزاوية 30° على الأقل عن الوضع العمودي مع بقاء القدمين على الأرض.',
+    start:'بلوغ زاوية 30°.',
+    end:'عودة الجذع قائمًا.',
+    rule:'يُحسب مرة واحدة مهما استمر. لا تُحسب إمالة الرأس وحدها، ولا الانحناء أثناء الجلوس.',
+    measure:'عدد المرات.',
+    tech:'يحتاج تصويرًا من الجانب. زاوية الجذع (منتصف الوركين إلى منتصف الكتفين) مع المحور الرأسي ≥ 30° لإطارين، وتنتهي عند أقل من 20°. يشترط بقاء الركبتين شبه مستقيمتين وعدم نزول الورك أكثر من 20% من طول الساق عن مستواه وقوفًا، لاستبعاد النزول للجلوس.'},
   other:{name:'حركة خارج الفئات', cls:'c-other', varc:'--b-other'}
 };
 ['raise','clap','stand'].forEach(b=>{ BEH[b].unit = b==='clap'? 'تصفيقة' : 'مرة'; BEH[b].measure = 'عدد المرات.'; });
-const BKEYS = ['raise','clap','stand','flap','rock','jump','spin','leave','toe'];
+const BKEYS = ['raise','clap','stand','flap','rock','jump','spin','leave','toe','sit','arms','knee','bend'];
+const V11 = ['flap','rock','jump','spin','leave','toe'];
+const V12 = ['sit','arms','knee','bend'];
 const OLD3 = ['raise','clap','stand'];
 const MULTI = new Set(['clap','jump','spin','toe']);   // events that hold several counted units (times[])
-const NOSYNC = new Set(['stand|leave','leave|stand']); // successive phases of one act, not simultaneous actions
+const NOSYNC = new Set(['stand|leave','leave|stand','sit|stand','stand|sit','sit|leave','leave|sit']); // successive phases of one act, not simultaneous actions
 const sesKeys = s => (s && Array.isArray(s.targets) && s.targets.length)? BKEYS.filter(b=>s.targets.includes(b)) : OLD3;
 const keysFor = list => { const set=new Set(); (list||[]).forEach(s=>sesKeys(s).forEach(b=>set.add(b))); return BKEYS.filter(b=>set.has(b)); };
 const childTargets = () => (S.child && Array.isArray(S.child.targets) && S.child.targets.length)? BKEYS.filter(b=>S.child.targets.includes(b)) : BKEYS.slice();
-const DEF_VERSION = '1.1';
+const DEF_VERSION = '1.2';
 const DEF_LOG = [
   ['1.0','أكتوبر 2026','تعريفات رفع اليد والتصفيق والقيام من الكرسي؛ القياس بعدّ المرات فقط.'],
   ['1.1','26 أكتوبر 2026','إضافة رفرفة اليدين والتأرجح بالجسم (نوبات ومدتها)، والقفز المتكرر (قفزات وسلاسل)، والدوران حول النفس (دورات كاملة)، ومغادرة الكرسي، والمشي على أطراف الأصابع (خطوات)؛ والفصل بين «غير قابل للتحديد» و«خارج الفئات».'],
+  ['1.2','11 ديسمبر 2026','إضافة أربع حركات حدّدتها الأخصائية: الجلوس على الكرسي، ومدّ الذراعين إلى الجانبين، ورفع ركبة واحدة أثناء الوقوف، والانحناء للأمام من الوقوف (عدد المرات).'],
 ];
 const zeroCounts = () => Object.fromEntries(BKEYS.map(b=>[b,0]));
 const EXP = 'دقة نظام الرؤية الحاسوبية في رصد السلوكيات الحركية';
@@ -970,6 +1001,10 @@ class Detector{
     this.j={hist:[], state:'ground', bothGround:-9, air:null, series:null};
     this.sp={prev:null, prevT:-9, cum:0, anc:0, t0:0, best:0, dir:0, ref:0, hx0:0,hx1:0,hy0:0,hy1:0, series:null};
     this.tw={f:[{},{}], ep:null};
+    this.si={state:null, from:null, since:null};
+    this.ar={on:false, cand:0, off:0, start:0, offT:0, key:null};
+    this.kn={L:{up:false,cand:0,ev:null}, R:{up:false,cand:0,ev:null}};
+    this.bd={on:false, cand:0, off:0, start:0, offT:0, key:null, hipRef:null};
     this.oth={on:false, t0:0, last:0, win:[], prev:null};
     this.keys=[];
     this.u=Object.fromEntries(BKEYS.map(b=>[b,null])); this.t=0; }
@@ -1011,6 +1046,8 @@ class Detector{
         const both=r.sides.size>1; this.events.push({behavior:'raise', kind:'event', start:r.start, end:r.offT, count:1,
           detail: (both? 'باليدين' : (r.sides.has('L')? 'يد واحدة (اليسرى)' : 'يد واحدة (اليمنى)')) + (r.hid? ' · اليد اختفت عن الكاميرا أثناء الرفع، تحتاج تحقق' : ''), key:r.key}); } }
       else r.off=0; }
+    /* arms extended to the sides (frontal view) */
+    this.armsStep(t, lm, sw);
     /* clap */
     const wL=P(15), wR=P(16), iL=P(19), iR=P(20);
     const clapOk = wL.v>=V && wR.v>=V && sL.v>=V && sR.v>=V;
@@ -1031,9 +1068,11 @@ class Detector{
     const sides=[[23,25,27],[24,26,28]].map(([h,k,a])=>({h:P(h),k:P(k),a:P(a)})).filter(s=>s.h.v>=V&&s.k.v>=V&&s.a.v>=V);
     this.undet('stand', sides.length>0 && sL.v>=V, t);
     this.undet('leave', sides.length>0 && sL.v>=V, t);
+    this.undet('sit', sides.length>0 && sL.v>=V, t);
     const hipsV = P(23).v>=V && P(24).v>=V;
     const hip = {x:(P(23).x+P(24).x)/2, y:(P(23).y+P(24).y)/2};
     const legLen = Math.max(8, (Math.hypot(P(23).x-P(27).x,P(23).y-P(27).y)+Math.hypot(P(24).x-P(28).x,P(24).y-P(28).y))/2);
+    this.undet('bend', sides.length>0 && sL.v>=V && sR.v>=V && hipsV, t);
     if(sides.length){
       const ang = s => { const v1={x:s.h.x-s.k.x,y:s.h.y-s.k.y}, v2={x:s.a.x-s.k.x,y:s.a.y-s.k.y}; const cos=(v1.x*v2.x+v1.y*v2.y)/(Math.hypot(v1.x,v1.y)*Math.hypot(v2.x,v2.y)||1); return Math.acos(Math.max(-1,Math.min(1,cos)))*180/Math.PI; };
       const angle = sum(sides.map(ang))/sides.length;
@@ -1042,6 +1081,8 @@ class Detector{
       let pos = 'mid';
       if(angle<=120 || (kneeY-hipY) < 0.3*torso) pos='seated';
       else if(angle>=160 && (kneeY-hipY)>=0.5*torso) pos='standing';
+      // one leg straight under the hip (e.g. a raised knee while standing): not seated
+      if(pos==='seated' && sides.length===2 && sides.some(sd=>ang(sd)>=155 && (sd.k.y-sd.h.y)>=0.4*torso)) pos='mid';
       const s=this.s;
       if(pos==='seated'){ s.state='seated'; s.leaveSeat=null; s.standSince=null; this.lv=null; }
       else if(pos==='mid'){ if(s.state==='seated' && s.leaveSeat==null) s.leaveSeat=t; s.standSince=null; }
@@ -1051,6 +1092,17 @@ class Detector{
             if(P(27).v>=V && P(28).v>=V && hipsV) this.lv={armed:true, a:[{x:P(27).x,y:P(27).y},{x:P(28).x,y:P(28).y}], hip:{...hip}}; } }
         else if(s.state==='unknown') s.state='standing';
       }
+      /* sitting down: standing first, then seated and stable 0.3 s */
+      const si=this.si;
+      if(pos==='standing'){ si.state='standing'; si.from=null; si.since=null; }
+      else if(pos==='mid'){ if(si.state==='standing' && si.from==null) si.from=t; si.since=null; }
+      else if(pos==='seated'){
+        if(si.state==='standing' || si.state==='lowering'){ if(si.from==null) si.from=t; if(si.since==null) si.since=t; si.state='lowering';
+          if(t-si.since>=0.3){ this.events.push({behavior:'sit', kind:'event', start:si.from, end:si.since, count:1, detail:'جلوس مكتمل على الكرسي', key:this.compact(lm)}); si.state='seated'; si.from=null; si.since=null; } }
+        else if(si.state==null) si.state='seated';
+      }
+      /* bending forward from standing (side view) */
+      if(hipsV && sL.v>=V && sR.v>=V) this.bendStep(t, lm, pos, angle, hipY, legLen, sL, sR, hip);
       const L=this.lv;
       if(L && L.armed && s.state==='standing' && P(27).v>=V && P(28).v>=V && hipsV){
         const ad=Math.max(Math.hypot(P(27).x-L.a[0].x,P(27).y-L.a[0].y), Math.hypot(P(28).x-L.a[1].x,P(28).y-L.a[1].y))/legLen;
@@ -1092,6 +1144,8 @@ class Detector{
     const fL=foot(0), fR=foot(1); const jOk = fL!=null && fR!=null && hipsV;
     this.undet('jump', jOk, t);
     if(jOk) this.jumpStep(t, fL, fR, hip.y, legLen, lm);
+    /* raising one knee while standing */
+    this.kneeStep(t, lm, legLen, hipsV);
     /* spinning: orientation of the shoulder line (horizontal offset + estimated depth) */
     const shOk = sL.v>=V && sR.v>=V;
     this.undet('spin', shOk, t);
@@ -1147,6 +1201,48 @@ class Detector{
     if(t-sp.t0>8) resetAnc();
   }
   closeSpin(){ const s=this.sp.series; if(s) this.events.push({behavior:'spin', kind:'event', start:s.start, end:s.end, count:s.times.length, times:s.times, detail: s.times.length===1? 'دورة كاملة' : `${s.times.length} دورات كاملة متتالية`, key:s.key}); this.sp.series=null; }
+  armsStep(t, lm, sw){
+    const P=i=>this.P(lm,i), V=this.V, a=this.ar;
+    const vis=[11,12,13,14,15,16].every(i=>P(i).v>=V);
+    this.undet('arms', vis, t);
+    let ok=false;
+    if(vis){ const mx=(P(11).x+P(12).x)/2;
+      ok=[[11,13,15],[12,14,16]].every(([si,ei,wi])=>{ const S_=P(si), E=P(ei), W_=P(wi);
+        const v1={x:S_.x-E.x,y:S_.y-E.y}, v2={x:W_.x-E.x,y:W_.y-E.y};
+        const cos=(v1.x*v2.x+v1.y*v2.y)/(Math.hypot(v1.x,v1.y)*Math.hypot(v2.x,v2.y)||1); const elb=Math.acos(Math.max(-1,Math.min(1,cos)))*180/Math.PI;
+        const out=Math.sign(S_.x-mx)||1; const reach=(W_.x-S_.x)*out;
+        return elb>=160 && reach>=0.8*sw && W_.y>=S_.y-0.08*sw && W_.y<=S_.y+0.25*sw && Math.abs(E.y-S_.y)<=0.25*sw; }); }
+    if(!a.on){ if(ok){ if(a.cand===0){ a.start=t; a.key=this.compact(lm); } a.cand++; if(a.cand>=2){ a.on=true; a.off=0; } } else a.cand=0; }
+    else { if(!ok){ if(a.off===0) a.offT=t; a.off++; if(a.off>=2){ a.on=false; a.cand=0;
+        this.events.push({behavior:'arms', kind:'event', start:a.start, end:a.offT, count:1, detail:`الذراعان ممدودتان أفقيًا · المدة ${(a.offT-a.start).toFixed(1)} ث`, key:a.key}); } }
+      else a.off=0; }
+  }
+  bendStep(t, lm, pos, kneeAng, hipY, leg, sL, sR, hip){
+    const b=this.bd; const sm={x:(sL.x+sR.x)/2, y:(sL.y+sR.y)/2};
+    const tr=Math.atan2(Math.abs(sm.x-hip.x), hip.y-sm.y)*180/Math.PI;
+    if(pos==='standing' && tr<15) b.hipRef = b.hipRef==null? hipY : Math.min(b.hipRef, hipY)*0.9 + hipY*0.1;
+    const ctx = pos!=='seated' && kneeAng>=140 && b.hipRef!=null && (hipY-b.hipRef)/leg < 0.2 && this.j.state==='ground';
+    if(!b.on){ if(ctx && tr>=30){ if(b.cand===0){ b.start=t; b.key=this.compact(lm); } b.cand++; if(b.cand>=2){ b.on=true; b.off=0; } } else b.cand=0; }
+    else { if(!ctx || tr<20){ if(b.off===0) b.offT=t; b.off++; if(b.off>=2){ b.on=false; b.cand=0;
+        if(ctx || (hipY-b.hipRef)/leg < 0.2) this.events.push({behavior:'bend', kind:'event', start:b.start, end:b.offT, count:1, detail:`انحناء للأمام · المدة ${(b.offT-b.start).toFixed(1)} ث`, key:b.key}); } }
+      else b.off=0; }
+  }
+  kneeStep(t, lm, leg, hipsV){
+    const P=i=>this.P(lm,i), V=this.V;
+    const ids=[23,24,25,26,27,28]; const vis=hipsV && ids.every(i=>P(i).v>=V);
+    this.undet('knee', vis, t);
+    if(!vis) return;
+    const ang=(h,k,a)=>{ const v1={x:h.x-k.x,y:h.y-k.y}, v2={x:a.x-k.x,y:a.y-k.y}; const cos=(v1.x*v2.x+v1.y*v2.y)/(Math.hypot(v1.x,v1.y)*Math.hypot(v2.x,v2.y)||1); return Math.acos(Math.max(-1,Math.min(1,cos)))*180/Math.PI; };
+    for(const [k,h,kn,a,oh,ok,oa] of [['L',23,25,27,24,26,28],['R',24,26,28,23,25,27]]){
+      const st=this.kn[k]; const H_=P(h), K=P(kn), OH=P(oh), OK=P(ok), OA=P(oa);
+      const raised = K.y <= H_.y + 0.08*leg;
+      const support = ang(OH,OK,OA)>=155 && (OK.y-OH.y) >= 0.3*leg && this.j.state==='ground';
+      if(!st.up){ if(raised && support){ st.cand++; if(st.cand>=2){ st.up=true; st.cand=0;
+            st.ev={behavior:'knee', kind:'event', start:t, end:t, count:1, detail: k==='L'? 'الركبة اليسرى' : 'الركبة اليمنى', key:this.compact(lm)}; this.events.push(st.ev); } }
+        else st.cand=0; }
+      else { if(st.ev) st.ev.end=t; if(K.y > H_.y + 0.3*leg){ st.up=false; st.ev=null; } }
+    }
+  }
   toeStep(t, lm, hipsV, leg){
     const P=i=>this.P(lm,i), V=this.V, tw=this.tw;
     const okF = k => P(27+k).v>=V && P(29+k).v>=V && P(31+k).v>=V;
@@ -1202,6 +1298,8 @@ class Detector{
   finish(t){
     if(this.r.on){ const r=this.r; this.events.push({behavior:'raise', kind:'event', start:r.start, end:t, count:1, detail:(r.sides.size>1?'باليدين':'يد واحدة')+' · انتهى الفيديو واليد مرفوعة', key:r.key}); r.on=false; }
     this.closeBout();
+    if(this.ar.on){ const a=this.ar; this.events.push({behavior:'arms', kind:'event', start:a.start, end:t, count:1, detail:'الذراعان ممدودتان أفقيًا · انتهى الفيديو أثناء المدّ', key:a.key}); a.on=false; }
+    if(this.bd.on){ const b=this.bd; this.events.push({behavior:'bend', kind:'event', start:b.start, end:t, count:1, detail:'انحناء للأمام · انتهى الفيديو أثناء الانحناء', key:b.key}); b.on=false; }
     this.fl.L.settle(); this.fl.R.settle(); this.rk.lean.settle(); this.rk.depth.settle(); this.drain();
     this.closeJump(); this.closeSpin();
     this.tw.f.forEach((f,k)=>{ if(f.phase==='stance') this.endStance(k); }); this.closeToe();
@@ -1257,8 +1355,8 @@ function vSession(){
         <fieldset class="stack" id="tgtBox" style="gap:6px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0">
           <legend class="small" style="font-weight:600;padding:0 4px">السلوكيات المستهدفة في هذه الجلسة</legend>
           <div class="tgt-grid">${BKEYS.map(b=>`<label class="check"><input type="checkbox" name="tgt" value="${b}" ${childTargets().includes(b)?'checked':''}> <span class="${BEH[b].cls}" style="font-weight:600">${BEH[b].name}</span></label>`).join('')}</div>
-          <div class="row" style="gap:6px"><button class="btn sm ghost" type="button" data-tgt="all">الكل</button><button class="btn sm ghost" type="button" data-tgt="old">الثلاث الأولى</button><button class="btn sm ghost" type="button" data-tgt="new">الست الجديدة</button></div>
-          <span class="small muted">غير المختار لا يُعدّ ولا يُحفظ. المشي على أطراف الأصابع يحتاج تصويرًا من الجانب، والرفرفة أدق بمعدل 25 إطارًا/ث.</span>
+          <div class="row" style="gap:6px"><button class="btn sm ghost" type="button" data-tgt="all">الكل</button><button class="btn sm ghost" type="button" data-tgt="old">الثلاث الأولى</button><button class="btn sm ghost" type="button" data-tgt="v11">الست (1.1)</button><button class="btn sm ghost" type="button" data-tgt="v12">الأربع الجديدة</button></div>
+          <span class="small muted">غير المختار لا يُعدّ ولا يُحفظ. المشي على أطراف الأصابع والجلوس ورفع الركبة والانحناء تحتاج تصويرًا من الجانب، ومدّ الذراعين من الأمام، والرفرفة أدق بمعدل 25 إطارًا/ث.</span>
         </fieldset>
         <div class="mk-box stack" style="gap:8px">
           <label class="check"><input type="checkbox" id="s_mk" ${S.child.markerOn?'checked':''}> تتبّع الطفل بعلامة لونية (ستكر مطبوع أو صدرية) عند وجود أطفال آخرين</label>
@@ -1329,7 +1427,7 @@ afterRender.session = ()=>{
   renderCounters(zeroCounts()); drawTimeline([],60);
   const tgtSave = async ()=>{ const v=selTargets(); renderCounters(zeroCounts()); drawTimeline([],60); if(!S.child) return; S.child.targets=v; const rec={...S.child}; delete rec.id; try{ await Store.set('children', S.childId, rec); }catch(err){} };
   $('#tgtBox').addEventListener('change', tgtSave);
-  $('#tgtBox').addEventListener('click', e=>{ const b=e.target.closest('[data-tgt]'); if(!b) return; const want = b.dataset.tgt==='all'? BKEYS : b.dataset.tgt==='old'? OLD3 : BKEYS.filter(k=>!OLD3.includes(k)); document.querySelectorAll('input[name=tgt]').forEach(x=>{ x.checked=want.includes(x.value); }); tgtSave(); });
+  $('#tgtBox').addEventListener('click', e=>{ const b=e.target.closest('[data-tgt]'); if(!b) return; const want = b.dataset.tgt==='all'? BKEYS : b.dataset.tgt==='old'? OLD3 : b.dataset.tgt==='v12'? V12 : V11; document.querySelectorAll('input[name=tgt]').forEach(x=>{ x.checked=want.includes(x.value); }); tgtSave(); });
   $('#s_file').addEventListener('change', e=>{ const f=e.target.files[0]; if(f) analyzeFile(f); e.target.value=''; });
   $('#s_cam').addEventListener('click', startCamera);
   $('#stage').addEventListener('click', pickAt);
