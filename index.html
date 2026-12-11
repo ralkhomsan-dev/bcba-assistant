@@ -289,6 +289,37 @@ tbody tr:hover td{background:color-mix(in srgb,var(--accent-soft) 35%,transparen
   .head h1{font-size:1.6rem}
   .kpi .v{font-size:1.55rem}
 }
+
+/* ===== mobile layout v3 ===== */
+.sess-grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}
+@media (max-width:900px){
+  .sess-grid{grid-template-columns:minmax(0,1fr)}
+  #stage,#saveBox{scroll-margin-top:120px}
+  .rail{flex-wrap:wrap;row-gap:8px;padding-block:10px 8px}
+  .rail .nav{order:3;flex:1 0 100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+  .rail .nav::-webkit-scrollbar{display:none}
+  .rail .nav button{min-height:38px}
+  .cur-file{margin-inline-start:auto!important}
+}
+@media (max-width:620px){
+  .sheet{padding:16px}
+  input,select,textarea{font-size:16px}
+  .btn{min-height:44px}
+  .btn.sm{min-height:38px}
+  .stage{aspect-ratio:4/3;border-radius:12px}
+  .tgt-grid .check{font-size:.9rem;padding:4px 0}
+  .tgt-grid input[type=checkbox]{width:20px;height:20px}
+  #tgtBox .row .btn{flex:1 1 auto}
+  #liveCounters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #liveCounters .counter{padding:8px 10px!important}
+  #liveCounters .counter .n{font-size:1.6rem}
+  #liveCounters .counter.sync{grid-column:1/-1}
+  .run-bar{position:sticky;bottom:0;z-index:4;background:var(--sheet);margin:0 -16px -16px;border-radius:0 0 var(--radius) var(--radius);box-shadow:0 -8px 16px -12px rgba(0,0,0,.25);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);flex-wrap:nowrap!important;gap:8px}
+  .run-bar .btn{flex:1 1 0;justify-content:center;text-align:center}
+  .head h1{font-size:1.45rem}
+  .tl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-inline:-2px}
+  .tl-scroll .timeline{width:640px;max-width:none}
+}
 </style>
 
 </head>
@@ -1335,7 +1366,7 @@ function vSession(){
   return `<div id="sessionRoot" class="stack" style="gap:22px">
   ${headBlock(`جلسة رصد · ملف رقم ${fmtFile(S.child.fileNo)}${S.child.code? ' · '+esc(S.child.code):''}`,'رصد من فيديو أو كاميرا','اختاري السلوكيات المستهدفة، ثم ارفعي فيديو مسجّلًا لجلسة الطفل أو لمتطوع يؤدي الحركات، أو شغّلي الكاميرا. التحليل يجري داخل جهازك إطارًا بإطار، ثم تُحفظ الأحداث كنص فقط.')}
   <div class="privacy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>الفيديو لا يُرفع ولا يُحفظ. يُحلَّل في هذا المتصفح، ويبقى من الجلسة: وقت كل حدث، ونوعه، والهيكل العظمي لحظة الحدث (نقاط بلا صورة) ليتحقق منه الأخصائي.</span></div>
-  <div class="grid" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start" id="sessGrid">
+  <div class="grid sess-grid" id="sessGrid">
     <div class="stack">
       <div class="stage" id="stage">
         <video id="vid" playsinline muted></video><canvas id="ovl"></canvas>
@@ -1343,7 +1374,7 @@ function vSession(){
       </div>
       <div class="progress"><i id="prog"></i></div>
       <div class="status-line" id="status">النموذج يُحمَّل عند أول تحليل (نحو 18 ميغابايت مرة واحدة).</div>
-      <svg class="timeline" id="tl" viewBox="0 0 760 100" direction="ltr" role="img" aria-label="خط زمني للأحداث المرصودة"></svg>
+      <div class="tl-scroll"><svg class="timeline" id="tl" viewBox="0 0 760 100" direction="ltr" role="img" aria-label="خط زمني للأحداث المرصودة"></svg></div>
     </div>
     <div class="stack">
       <div class="sheet stack">
@@ -1368,7 +1399,7 @@ function vSession(){
             <a class="btn sm ghost" href="stickers.pdf" target="_blank" rel="noopener">ستكرات للطباعة (PDF)</a>
           </div>
         </div>
-        <div class="row">
+        <div class="row run-bar">
           <label class="btn primary" for="s_file" style="cursor:pointer">اختيار فيديو</label>
           <input type="file" id="s_file" accept="video/*" hidden>
           <button class="btn" id="s_cam">الكاميرا المباشرة</button>
@@ -1422,6 +1453,7 @@ function drawOverlay(lm, W, H){
   [11,12].forEach(i=>dot(i, css.getPropertyValue('--b-raise').trim()||'#57f'));
   [23,24,25,26,27,28].forEach(i=>dot(i, css.getPropertyValue('--b-stand').trim()||'#a7e'));
 }
+function mobScroll(sel){ try{ if(matchMedia('(max-width:900px)').matches) $(sel)?.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} }
 function setStatus(t){ const s=$('#status'); if(s) s.textContent=t; }
 afterRender.session = ()=>{
   renderCounters(zeroCounts()); drawTimeline([],60);
@@ -1456,7 +1488,7 @@ async function analyzeFile(file){
   try{ await ensurePose(); }catch(e){ return; }
   const W=v.videoWidth, H=v.videoHeight, dur=v.duration, fps=+$('#s_fps').value, step=1/fps;
   const det=new Detector(W,H);
-  picking=null; $('#stage').classList.remove('picking');
+  picking=null; $('#stage').classList.remove('picking'); mobScroll('#stage');
   { const tg=selTargets(); if(!tg.length){ setStatus('اختاري سلوكًا واحدًا على الأقل.'); return; } }
   run={active:true, stop:false, det, duration:dur, source:'video', fps, fileName:file.name, mk:{used:useMarker(), frames:0}, targets:selTargets()}; lockTargets(true);
   $('#s_stop').hidden=false; $('#s_cam').disabled=true;
@@ -1486,7 +1518,7 @@ async function startCamera(){
   try{ await ensurePose(); }catch(e){ stopCamera(); return; }
   const W=v.videoWidth, H=v.videoHeight; const det=new Detector(W,H);
   const limit=+$('#s_limit').value||0;
-  picking=null; $('#stage').classList.remove('picking');
+  picking=null; $('#stage').classList.remove('picking'); mobScroll('#stage');
   if(!selTargets().length){ setStatus('اختاري سلوكًا واحدًا على الأقل.'); stopCamera(); return; }
   run={active:true, stop:false, det, source:'camera', fps:null, limit, mk:{used:useMarker(), frames:0}, targets:selTargets()}; lockTargets(true); $('#s_stop').hidden=false; $('#s_cam').disabled=true;
   const stage=$('#stage'); const cd=document.createElement('div'); cd.className='cd'; stage.appendChild(cd);
@@ -1516,7 +1548,7 @@ function finishRun(){
   setStatus(`${run.reachedLimit? 'انتهت المدة المحددة. ' : ''}انتهى التحليل: ${fmtDur(run.duration)}${und.length? ` · فترات غير قابلة للتحديد: ${und.length}` : ''}${oth.length? ` · حركات خارج الفئات: ${oth.length}` : ''}.`);
   const mkPct = run.mk && run.mk.used && run.mk.frames? Math.round(100*(run.mk.ok||0)/run.mk.frames) : null;
   $('#saveSummary').textContent = (mkPct!=null? `تتبّع بالعلامة: الطفل محدَّد في ${mkPct}% من الإطارات، وما عداها سُجّل «غير قابل للتحديد». ` : '') + `رُصد منفردًا: ${run.targets.map(b=>`${BEH[b].name} ${co.per[b].solo}`).join('، ')}. أفعال متزامنة: ${co.episodes.length}${co.episodes.length? ' ('+syncLine(co)+')':''}. كل الأحداث تُحفظ «مقترحة» حتى يعتمدها الأخصائي.`;
-  $('#saveBox').hidden=false;
+  $('#saveBox').hidden=false; mobScroll('#saveBox');
 }
 async function saveRun(){
   if(!run) return; const btn=$('#s_save'); btn.disabled=true;
