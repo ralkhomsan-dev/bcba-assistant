@@ -942,7 +942,7 @@ async function startPick(kind, file){
   const v=$('#vid'); $('#stageEmpty').hidden=true; $('#saveBox').hidden=true;
   if(kind==='cam'){
     if(!navigator.mediaDevices?.getUserMedia){ setStatus('الكاميرا غير متاحة في هذا المتصفح. اختاري اللون من فيديو.'); return; }
-    try{ if(camStream){ camStream.getTracks().forEach(t=>t.stop()); } camStream = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:{ideal:($('#s_face')?.value||'environment')}}, audio:false}); }
+    try{ if(camStream){ camStream.getTracks().forEach(t=>t.stop()); } camStream = await navigator.mediaDevices.getUserMedia({video:camVideo(), audio:false}); }
     catch(err){ setStatus('تعذّر تشغيل الكاميرا لتحديد اللون. يمكنك اختيار اللون من فيديو.'); $('#stageEmpty').hidden=false; return; }
     v.src=''; v.srcObject=camStream; await v.play();
   } else {
@@ -1380,7 +1380,7 @@ function vSession(){
       <div class="sheet stack">
         <label class="f">عنوان الجلسة<input type="text" id="s_label" placeholder="مثل: جلسة لعب حر – غرفة الألعاب"></label>
         <label class="f">التاريخ<input type="date" id="s_date" value="${today()}"></label>
-        <label class="f">الكاميرا<select id="s_face"><option value="environment">الخلفية (لتصوير الطفل)</option><option value="user">الأمامية</option></select></label>
+        <label class="f">الكاميرا<select id="s_face"><option value="environment">الخلفية (لتصوير الطفل)</option><option value="user">الأمامية</option></select><span class="row" style="gap:8px;align-items:center;margin-top:4px"><small class="muted" id="s_camN"></small><button class="btn sm ghost" type="button" id="s_camR">تحديث القائمة</button></span><small class="muted">كاميرا USB أو كاميرا شبكة (Tapo/Hikvision) عبر «OBS Virtual Camera» تظهر هنا.</small></label>
         <label class="f">معدل التحليل<select id="s_fps"><option value="10">10 إطارات/ث (أسرع)</option><option value="15" selected>15 إطارًا/ث (موصى به)</option><option value="25">25 إطارًا/ث (أدق للتصفيق)</option></select></label>
         <label class="f">مدة الرصد بالكاميرا<select id="s_limit"><option value="60">دقيقة</option><option value="120" selected>دقيقتان</option><option value="180">3 دقائق</option><option value="300">5 دقائق</option><option value="600">10 دقائق</option><option value="0">بدون حد (إيقاف يدوي)</option></select></label>
         <fieldset class="stack" id="tgtBox" style="gap:6px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0">
@@ -1462,6 +1462,9 @@ afterRender.session = ()=>{
   $('#tgtBox').addEventListener('click', e=>{ const b=e.target.closest('[data-tgt]'); if(!b) return; const want = b.dataset.tgt==='all'? BKEYS : b.dataset.tgt==='old'? OLD3 : b.dataset.tgt==='v12'? V12 : V11; document.querySelectorAll('input[name=tgt]').forEach(x=>{ x.checked=want.includes(x.value); }); tgtSave(); });
   $('#s_file').addEventListener('change', e=>{ const f=e.target.files[0]; if(f) analyzeFile(f); e.target.value=''; });
   $('#s_cam').addEventListener('click', startCamera);
+  listCams(); $('#s_camR')?.addEventListener('click', listCams);
+  $('#s_face')?.addEventListener('change', e=>{ try{ localStorage.setItem('bcba:cam', e.target.value); }catch(_){} });
+  if(navigator.mediaDevices && !window.__camWatch){ window.__camWatch=1; navigator.mediaDevices.addEventListener?.('devicechange', ()=>listCams()); }
   $('#stage').addEventListener('click', pickAt);
   $('#mkPickCam').addEventListener('click', ()=>startPick('cam'));
   $('#mkPickFile').addEventListener('change', e=>{ const f=e.target.files[0]; if(f) startPick('file', f); e.target.value=''; });
@@ -1507,12 +1510,26 @@ async function analyzeFile(file){
   finishRun();
   URL.revokeObjectURL(url);
 }
+function camVideo(){ const v=$('#s_face')?.value||'environment'; const base={width:{ideal:640},height:{ideal:480}};
+  if(v.startsWith('dev:')) return {...base, deviceId:{exact:v.slice(4)}};
+  return {...base, facingMode:{ideal:v}}; }
+async function listCams(){ const sel=$('#s_face'); if(!sel || !navigator.mediaDevices?.enumerateDevices) return;
+  let devs=[]; try{ devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'); }catch(e){}
+  const cur=sel.value; let saved=''; try{ saved=localStorage.getItem('bcba:cam')||''; }catch(e){}
+  sel.replaceChildren();
+  const add=(v,t)=>{ const o=document.createElement('option'); o.value=v; o.textContent=t; sel.appendChild(o); };
+  add('environment','الخلفية (لتصوير الطفل)'); add('user','الأمامية');
+  devs.forEach((d,i)=>{ if(d.deviceId) add('dev:'+d.deviceId, d.label? d.label : 'كاميرا '+(i+1)); });
+  const want=[cur,saved].find(v=>v && [...sel.options].some(o=>o.value===v)); if(want) sel.value=want;
+  const n=$('#s_camN'); if(n) n.textContent = devs.length? `الكاميرات المتصلة: ${devs.length}` + (devs.some(d=>!d.label)? ' · تظهر أسماؤها بعد السماح بالكاميرا' : '') : 'لا توجد كاميرا متصلة الآن';
+}
 async function startCamera(){
   if(run && run.active) return;
   { const cb=consentBlock(); if(cb){ setStatus(cb); toast(cb); return; } }
   if(!navigator.mediaDevices?.getUserMedia){ setStatus('هذا المتصفح لا يدعم الكاميرا. استخدمي Chrome أو Safari بإصدار حديث.'); return; }
-  try{ camStream = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:{ideal:$('#s_face').value}}, audio:false}); }
-  catch(err){ setStatus(err.name==='NotAllowedError'? 'رُفض إذن الكاميرا. اسمحي للموقع باستخدام الكاميرا من إعدادات المتصفح (رمز القفل بجانب العنوان) ثم أعيدي المحاولة.' : err.name==='NotFoundError'? 'لا توجد كاميرا متصلة بهذا الجهاز.' : err.name==='NotReadableError'? 'الكاميرا مستخدمة في تطبيق آخر. أغلقيه ثم أعيدي المحاولة.' : 'تعذّر تشغيل الكاميرا: '+err.message); return; }
+  try{ camStream = await navigator.mediaDevices.getUserMedia({video:camVideo(), audio:false}); }
+  catch(err){ setStatus(err.name==='NotAllowedError'? 'رُفض إذن الكاميرا. اسمحي للموقع باستخدام الكاميرا من إعدادات المتصفح (رمز القفل بجانب العنوان) ثم أعيدي المحاولة.' : err.name==='NotFoundError'? 'لا توجد كاميرا متصلة بهذا الجهاز. وصّلي كاميرا USB، أو شغّلي «Start Virtual Camera» في OBS لكاميرا الشبكة، ثم اضغطي «تحديث القائمة».' : err.name==='OverconstrainedError'? 'الكاميرا المختارة غير متصلة الآن. اضغطي «تحديث القائمة» واختاري كاميرا أخرى.' : err.name==='NotReadableError'? 'الكاميرا مستخدمة في تطبيق آخر. أغلقيه ثم أعيدي المحاولة.' : 'تعذّر تشغيل الكاميرا: '+err.message); return; }
+  listCams();
   try{ wakeLock = await navigator.wakeLock?.request('screen'); }catch(e){ wakeLock=null; }
   const v=$('#vid'); v.src=''; v.srcObject=camStream; await v.play(); $('#stageEmpty').hidden=true; $('#saveBox').hidden=true;
   try{ await ensurePose(); }catch(e){ stopCamera(); return; }
