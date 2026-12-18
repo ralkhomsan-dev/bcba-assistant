@@ -403,6 +403,17 @@ tbody tr:hover td{background:color-mix(in srgb,var(--accent-soft) 35%,transparen
 .priv-badge{display:none;position:absolute;top:10px;inset-inline-start:10px;background:rgba(232,181,74,.92);color:#1C1606;font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:999px}
 .stage.private .priv-badge{display:block}
 .stage.private.picking video{opacity:1}
+
+/* vest marker */
+:root{--vest-default:#B5E655}
+.vest-box{border:1.5px solid var(--accent-2);border-radius:14px;padding:12px 14px;background:color-mix(in srgb,var(--accent-soft) 55%,transparent)}
+.vest-box legend{padding:0 6px;color:var(--accent)}
+.vest-head{display:flex;align-items:center;gap:12px}
+.vest-head b{display:block;color:var(--accent);font-family:var(--display);font-size:1.02rem}
+.vest-head .vest-ill{width:46px;height:46px;flex:none;color:var(--ink)}
+.vest-file{display:flex;gap:16px;align-items:flex-start}
+.vest-file .vest-ill{width:96px;height:96px;flex:none;color:var(--ink)}
+@media (max-width:620px){.vest-file{flex-direction:column;align-items:center}}
 </style>
 
 </head>
@@ -932,6 +943,21 @@ function vChild(){
       <label class="f">العمر (سنوات)<input type="number" id="c_age" min="1" max="18" value="${esc(c.age)}"></label>
       <label class="f">مكان الكاميرا<input type="text" id="c_setting" value="${esc(c.setting)}" placeholder="مثل: غرفة الألعاب، الدور الأول"></label>
     </div>
+    <fieldset class="vest-box stack" style="margin:0">
+      <legend><b>الصديرية اللونية</b></legend>
+      <div class="vest-file">
+        <svg class="vest-ill" viewBox="0 0 120 120" aria-hidden="true"><path d="M38 14 L52 14 Q60 30 68 14 L82 14 L84 34 Q92 40 94 52 L94 104 Q94 108 90 108 L30 108 Q26 108 26 104 L26 52 Q28 40 36 34 Z" fill="${c.marker? mkCss() : 'var(--vest-default)'}" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M60 30 L60 108" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 4" opacity=".5"/><path d="M36 34 Q30 44 26 52 M84 34 Q90 44 94 52" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
+        <div class="stack" style="gap:8px;flex:1">
+          <p class="small" style="margin:0">يلبس الطفل صديرية خفيفة <b>بلا أكمام</b> بلون زاهٍ واحد (أخضر فسفوري، برتقالي، وردي) فوق ملابسه، تغطي الصدر والظهر. تظهر للكاميرا من الأمام والجانب والخلف، ولا تغطي الكتفين والمرفقين والوركين، ولا تحتاج لاصقًا على الجلد. اختاري لونًا لا يوجد في المكان ولا في ملابس الحاضرين.</p>
+          <label class="check"><input type="checkbox" id="c_vest" ${c.markerOn?'checked':''}> يلبس الطفل الصديرية في الجلسات (عند وجود أطفال آخرين)</label>
+          <div class="grid g3">
+            <label class="f">مقاس الصديرية<select id="c_vsize"><option value="">—</option>${['صغير (4–6 سنوات)','متوسط (7–10 سنوات)','كبير (11–14 سنة)','كبير جدًا (15 سنة فأكثر)'].map(v=>`<option ${c.vestSize===v?'selected':''}>${v}</option>`).join('')}</select></label>
+            <label class="f">لون الصديرية<input type="text" id="c_vcolor" value="${esc(c.vestColor||'')}" placeholder="مثل: أخضر فسفوري"></label>
+            <div class="f"><span>اللون المحفوظ للتتبّع</span><span class="row" style="gap:8px;align-items:center;min-height:42px"><span class="swatch" style="${c.marker? 'background:'+mkCss():''}"></span><span class="small muted">${c.marker? 'محفوظ' : 'يُحدَّد من صفحة «جلسة رصد» بلمسة على الصديرية'}</span></span></div>
+          </div>
+        </div>
+      </div>
+    </fieldset>
     <label class="f">أهداف الأخصائي (هدف في كل سطر)<textarea id="c_goals" placeholder="مثال: خفض رفع اليد المتكرر أثناء اللعب الجماعي">${esc(c.goals)}</textarea></label>
     <label class="f">تقرير الأخصائي عن حالة الطفل<textarea id="c_report" style="min-height:140px">${esc(c.report)}</textarea></label>
     <hr>
@@ -950,7 +976,7 @@ afterRender.child = ()=>{
   $('#copyConsent').addEventListener('click', ()=>copyText(CONSENT, $('#consentText')));
   $('#childForm').addEventListener('submit', async e=>{
     e.preventDefault();
-    const d={ kind:(document.querySelector('input[name=c_kind]:checked')||{}).value||'child', code:$('#c_code').value.trim(), age:$('#c_age').value, setting:$('#c_setting').value.trim(), goals:$('#c_goals').value.trim(), report:$('#c_report').value.trim(), consentGuardian:$('#c_g').checked, consentAssent:$('#c_a').checked, consentSpecialist:$('#c_s').checked };
+    const d={ kind:(document.querySelector('input[name=c_kind]:checked')||{}).value||'child', code:$('#c_code').value.trim(), age:$('#c_age').value, setting:$('#c_setting').value.trim(), goals:$('#c_goals').value.trim(), report:$('#c_report').value.trim(), consentGuardian:$('#c_g').checked, consentAssent:$('#c_a').checked, consentSpecialist:$('#c_s').checked, markerOn:$('#c_vest').checked, vestSize:$('#c_vsize').value, vestColor:$('#c_vcolor').value.trim() };
     try{
       if(S.newChild || !S.child){
         const id='c-'+uid(); const rec={...d, fileNo:nextFileNo(), createdAt:Date.now()};
@@ -1105,7 +1131,7 @@ async function pickAt(e){
   const cv=$('#ovl'); const og=cv.getContext('2d'); og.clearRect(0,0,cv.width,cv.height);
   if(test){ drawMarker({mk:test, state:'ok'}, vw, vh); }
   if(camStream && !(run&&run.active)){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; }
-  $('#mkSwatch').style.background=mkCss(); $('#mkText').textContent='لون الصديرية محفوظ في ملف الطفل'; $('#s_mk').checked=true; $('#mkRow').hidden=false;
+  $('#mkSwatch').style.background=mkCss(); document.querySelector('.vest-head .vest-ill path')?.setAttribute('fill', mkCss()); $('#mkText').textContent='لون الصديرية محفوظ في ملف الطفل'; $('#s_mk').checked=true; $('#mkRow').hidden=false;
   setStatus(test? (test.rival? 'حُفظ اللون، لكن اللون نفسه ظاهر في أكثر من مكان في الصورة. أبعدي الأشياء بنفس اللون أو اختاري صديرية بلون آخر.' : 'حُفظ لون الصديرية. النظام سيتتبع الطفل الذي يلبسها فقط.') : 'حُفظ اللون، لكن لم يُعثر على الصديرية بوضوح. تأكدي أن الصديرية ظاهرة كاملة في الصورة، أو قرّبي الكاميرا أو حسّني الإضاءة ثم جرّبي.');
 }
 const CONN=[[11,12],[11,13],[13,15],[12,14],[14,16],[15,19],[16,20],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
@@ -1512,6 +1538,18 @@ function vSession(){
     </div>
     <div class="stack">
       <div class="sheet stack">
+        <div class="mk-box vest-box stack" style="gap:8px">
+          <div class="vest-head"><svg class="vest-ill" viewBox="0 0 120 120" aria-hidden="true"><path d="M38 14 L52 14 Q60 30 68 14 L82 14 L84 34 Q92 40 94 52 L94 104 Q94 108 90 108 L30 108 Q26 108 26 104 L26 52 Q28 40 36 34 Z" fill="${S.child.marker? mkCss() : 'var(--vest-default)'}" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M60 30 L60 108" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 4" opacity=".5"/><path d="M36 34 Q30 44 26 52 M84 34 Q90 44 94 52" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><div><b>الصديرية اللونية</b><span class="small muted">لتمييز الطفل المستهدف عند وجود أطفال آخرين${S.child.vestSize? ' · المقاس: '+esc(S.child.vestSize):''}</span></div></div>
+          <label class="check"><input type="checkbox" id="s_mk" ${S.child.markerOn?'checked':''}> تتبّع الطفل بالصديرية اللونية عند وجود أطفال آخرين</label>
+          <p class="small muted" style="margin:0">يلبس الطفل صديرية خفيفة بلا أكمام بلون زاهٍ واحد، يختلف عن ألوان المكان وملابس الحاضرين. تظهر للكاميرا من الأمام والجانب والخلف، ولا تغطي مفاصل الكتفين والمرفقين والوركين. حدّدي لونها مرة واحدة، ويُحفظ في ملف الطفل.</p>
+          <div class="row" id="mkRow" ${S.child.markerOn?'':'hidden'} style="gap:8px">
+            <span class="swatch" id="mkSwatch" style="${S.child.marker? 'background:'+mkCss():''}"></span>
+            <span class="small" id="mkText">${S.child.marker? 'لون الصديرية محفوظ في ملف الطفل' : 'لم يُحدَّد لون الصديرية بعد'}</span>
+            <button class="btn sm" type="button" id="mkPickCam">تحديد اللون من الكاميرا</button>
+            <label class="btn sm" for="mkPickFile" style="cursor:pointer">من فيديو</label><input type="file" id="mkPickFile" accept="video/*" hidden>
+            <a class="btn sm ghost" href="stickers.pdf" target="_blank" rel="noopener">ستكرات احتياطية للطباعة (PDF)</a>
+          </div>
+        </div>
         <label class="f">عنوان الجلسة<input type="text" id="s_label" placeholder="مثل: جلسة لعب حر – غرفة الألعاب"></label>
         <label class="f">التاريخ<input type="date" id="s_date" value="${today()}"></label>
         <label class="f">الكاميرا<select id="s_face"><option value="environment">الخلفية (لتصوير الطفل)</option><option value="user">الأمامية</option></select><span class="row" style="gap:8px;align-items:center;margin-top:4px"><small class="muted" id="s_camN"></small><button class="btn sm ghost" type="button" id="s_camR">تحديث القائمة</button></span><small class="muted">كاميرا USB أو كاميرا شبكة (Tapo/Hikvision) عبر «OBS Virtual Camera» تظهر هنا.</small></label>
@@ -1523,17 +1561,6 @@ function vSession(){
           <div class="row" style="gap:6px"><button class="btn sm ghost" type="button" data-tgt="all">الكل</button><button class="btn sm ghost" type="button" data-tgt="old">الثلاث الأولى</button><button class="btn sm ghost" type="button" data-tgt="v11">الست (1.1)</button><button class="btn sm ghost" type="button" data-tgt="v12">الأربع الجديدة</button></div>
           <span class="small muted">غير المختار لا يُعدّ ولا يُحفظ. المشي على أطراف الأصابع والجلوس ورفع الركبة والانحناء تحتاج تصويرًا من الجانب، ومدّ الذراعين من الأمام، والرفرفة أدق بمعدل 25 إطارًا/ث.</span>
         </fieldset>
-        <div class="mk-box stack" style="gap:8px">
-          <label class="check"><input type="checkbox" id="s_mk" ${S.child.markerOn?'checked':''}> تتبّع الطفل بالصديرية اللونية عند وجود أطفال آخرين</label>
-          <p class="small muted" style="margin:0">يلبس الطفل صديرية خفيفة بلا أكمام بلون زاهٍ واحد، يختلف عن ألوان المكان وملابس الحاضرين. تظهر للكاميرا من الأمام والجانب والخلف، ولا تغطي مفاصل الكتفين والمرفقين والوركين. حدّدي لونها مرة واحدة، ويُحفظ في ملف الطفل.</p>
-          <div class="row" id="mkRow" ${S.child.markerOn?'':'hidden'} style="gap:8px">
-            <span class="swatch" id="mkSwatch" style="${S.child.marker? 'background:'+mkCss():''}"></span>
-            <span class="small" id="mkText">${S.child.marker? 'لون الصديرية محفوظ في ملف الطفل' : 'لم يُحدَّد لون الصديرية بعد'}</span>
-            <button class="btn sm" type="button" id="mkPickCam">تحديد اللون من الكاميرا</button>
-            <label class="btn sm" for="mkPickFile" style="cursor:pointer">من فيديو</label><input type="file" id="mkPickFile" accept="video/*" hidden>
-            <a class="btn sm ghost" href="stickers.pdf" target="_blank" rel="noopener">ستكرات احتياطية للطباعة (PDF)</a>
-          </div>
-        </div>
         <div class="row run-bar">
           <label class="btn primary" for="s_file" style="cursor:pointer">اختيار فيديو</label>
           <input type="file" id="s_file" accept="video/*" hidden>
